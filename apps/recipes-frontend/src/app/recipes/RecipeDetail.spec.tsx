@@ -13,6 +13,11 @@ jest.mock('axios');
 const mockedAxios = jest.mocked(axios);
 
 beforeEach(() => jest.resetAllMocks());
+afterEach(() => Reflect.deleteProperty(navigator, 'wakeLock'));
+
+function mockWakeLock(request: jest.Mock) {
+  Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+}
 
 const baseRecipe: Recipe = {
   id: 1,
@@ -404,5 +409,70 @@ describe('RecipeDetail', () => {
     renderComponent();
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/'));
+  });
+
+  it('håller skärmen tänd i tillagningsläge', async () => {
+    const request = jest.fn().mockResolvedValue({ release: jest.fn() });
+    mockWakeLock(request);
+    renderRecipeDetail(baseRecipe);
+    await screen.findByText('Pasta Carbonara');
+
+    fireEvent.click(screen.getByTestId('mode-toggle-cooking'));
+
+    await waitFor(() => expect(request).toHaveBeenCalledWith('screen'));
+  });
+
+  it('släpper skärmlåset när man lämnar tillagningsläge', async () => {
+    const release = jest.fn().mockResolvedValue(undefined);
+    const request = jest.fn().mockResolvedValue({ release });
+    mockWakeLock(request);
+    renderRecipeDetail(baseRecipe);
+    await screen.findByText('Pasta Carbonara');
+    fireEvent.click(screen.getByTestId('mode-toggle-cooking'));
+    await waitFor(() => expect(request).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByTestId('mode-toggle-cooking'));
+
+    await waitFor(() => expect(release).toHaveBeenCalled());
+  });
+
+  it('släpper skärmlåset även om man lämnar tillagningsläge innan låset beviljats', async () => {
+    const release = jest.fn().mockResolvedValue(undefined);
+    let grantLock: (sentinel: { release: jest.Mock }) => void = () => undefined;
+    const request = jest.fn(() => new Promise((resolve) => { grantLock = resolve; }));
+    mockWakeLock(request);
+    renderRecipeDetail(baseRecipe);
+    await screen.findByText('Pasta Carbonara');
+    fireEvent.click(screen.getByTestId('mode-toggle-cooking'));
+    fireEvent.click(screen.getByTestId('mode-toggle-cooking'));
+
+    grantLock({ release });
+
+    await waitFor(() => expect(release).toHaveBeenCalled());
+  });
+
+  it('fortsätter fungera när webbläsaren nekar skärmlåset', async () => {
+    const request = jest.fn().mockRejectedValue(new Error('NotAllowedError'));
+    mockWakeLock(request);
+    renderRecipeDetail(baseRecipe);
+    await screen.findByText('Pasta Carbonara');
+    fireEvent.click(screen.getByTestId('mode-toggle-cooking'));
+
+    fireEvent.click(screen.getByTestId('mode-toggle-cooking'));
+
+    await waitFor(() => expect(screen.getByTestId('recipe-detail')).toHaveAttribute('data-mode', 'planning'));
+  });
+
+  it('begär skärmlåset igen när fliken blir synlig i tillagningsläge', async () => {
+    const request = jest.fn().mockResolvedValue({ release: jest.fn() });
+    mockWakeLock(request);
+    renderRecipeDetail(baseRecipe);
+    await screen.findByText('Pasta Carbonara');
+    fireEvent.click(screen.getByTestId('mode-toggle-cooking'));
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+
+    fireEvent(document, new Event('visibilitychange'));
+
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
   });
 });

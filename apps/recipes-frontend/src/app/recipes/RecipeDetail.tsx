@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { API_URL } from '../../config';
 import { Toast } from '../shared/Toast';
+import { useWakeLock } from '../shared/useWakeLock';
 import { getPreferredListId, setPreferredListId } from '../settings/preferences';
 import type { Recipe, Ingredient } from './types';
 
@@ -151,6 +152,8 @@ export function RecipeDetail() {
       })
       .catch(() => {});
   }, [id]);
+
+  useWakeLock(mode === 'cooking');
 
   if (!recipe) {
     return (
