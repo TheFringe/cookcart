@@ -57,6 +57,7 @@ Applikationen riktar sig till hushåll där flera personer delar på matplanerin
 | US-045 | UX för klistra in ingredienser                           | ✅ |
 | US-046 | Uppdatera inköpslista, flera användare                   | ✅ |
 | US-047 | Gör applikationen till en progressive web app            | ✅ |
+| US-048 | Liggande tillagningsläge                                 | ✅ |
 
 **Status:** ✅ Klar &nbsp;·&nbsp; 🔄 Delvis &nbsp;·&nbsp; ⬜ Ej påbörjad
 
@@ -171,6 +172,11 @@ Tillståndet sparas persistent och återställs nästa gång man öppnar recepte
 ### US-016 — Återställ alla markeringar med "Avmarkera allt"
 
 Knappen "Avmarkera allt" återställer alla markeringar i tillagningsläget.
+
+### US-048 - Liggande Tillagningsläge
+
+I Tillagningsläge ska ingredienser och steg-för-steg visas bredvid varandra i "landskapsläge" och 
+skärmen på telefon/ipad ska inte låsas, dvs. alltid vara tänd,
 
 ---
 
