@@ -772,6 +772,22 @@ button {
     cursor: pointer;
   }
 
+  // Liggande tillagningsläge: ingredienser och steg bredvid varandra
+  @media (orientation: landscape) {
+    &[data-mode="cooking"] {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      column-gap: 2.5rem;
+      align-items: start;
+
+      > * { grid-column: 1 / -1; }
+    }
+
+    &[data-mode="cooking"] &__ingredients { grid-column: 1; }
+    &[data-mode="cooking"] &__steps { grid-column: 2; }
+    &[data-mode="cooking"] &__clear-cooking { justify-self: start; }
+  }
+
   // ── Cooking controls ────────────────────────────────────────────────────────
 
   &__clear-cooking {

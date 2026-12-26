@@ -288,7 +288,7 @@ export function RecipeDetail() {
         </div>
       )}
       {recipe.steps.length > 0 && (
-        <div className="recipe-detail__steps">
+        <div data-testid="steps-list" className="recipe-detail__steps">
           {groupStepsBySection(recipe.steps).map((group) => (
             <div key={group.headingIndex ?? 'root'}>
               {group.heading !== null && (
