@@ -192,6 +192,11 @@ button {
     align-items: center;
     justify-content: center;
   }
+
+  // Tillagningsläge: dölj menyn så att receptet får hela skärmen
+  .recipe-detail[data-mode="cooking"] ~ & {
+    display: none;
+  }
 }
 
 // ─── Home ──────────────────────────────────────────────────────────────────────

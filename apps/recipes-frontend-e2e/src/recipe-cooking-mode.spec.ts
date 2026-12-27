@@ -47,3 +47,18 @@ test('visar ingredienser och steg bredvid varandra i liggande tillagningsläge',
   expect(steps.x).toBeGreaterThanOrEqual(ingredients.x + ingredients.width);
   expect(steps.y).toBe(ingredients.y);
 });
+
+test('döljer bottenmenyn i tillagningsläge och visar den igen i planeringsläge', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/recipes/1');
+  const bottomNav = page.getByRole('navigation', { name: 'Navigering' });
+  const modeToggle = page.getByTestId('mode-toggle-cooking');
+  await expect(modeToggle).toBeVisible();
+  await expect(bottomNav).toBeVisible();
+
+  await modeToggle.click();
+  await expect(bottomNav).toBeHidden();
+
+  await modeToggle.click();
+  await expect(bottomNav).toBeVisible();
+});
